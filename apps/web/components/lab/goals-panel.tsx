@@ -2,10 +2,13 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { CheckCircle2, Circle, Lightbulb, Loader2, PartyPopper, XCircle } from "lucide-react";
+import { motion } from "motion/react";
+import { CheckCircle2, Circle, Lightbulb, Loader2, XCircle } from "lucide-react";
 import { toast } from "sonner";
+import { CelebrationBanner, SpringSwap, useCalmMotion } from "@/components/motion/primitives";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Progress } from "@/components/ui/progress";
 import { bff } from "@/lib/bff-client";
 import { cn } from "@/lib/utils";
 
@@ -83,12 +86,15 @@ export function InlineCode({ text }: { text: string }) {
 }
 
 function StatusIcon({ result }: { result?: GoalResult }) {
-  if (!result) return <Circle aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />;
-  return result.passed ? (
+  const key = !result ? "idle" : result.passed ? "passed" : "failed";
+  const icon = !result ? (
+    <Circle aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+  ) : result.passed ? (
     <CheckCircle2 aria-hidden className="mt-0.5 size-4 shrink-0 text-success" />
   ) : (
     <XCircle aria-hidden className="mt-0.5 size-4 shrink-0 text-danger" />
   );
+  return <SpringSwap swapKey={key}>{icon}</SpringSwap>;
 }
 
 /** An answer goal's question and input. Saving an answer doesn't grade it; checking does. */
@@ -253,14 +259,38 @@ export function GoalsPanel({
     }
   }
 
+  const calm = useCalmMotion();
   const passed = result?.passed === true;
+  const passedCount = result ? result.goals.filter((g) => g.passed).length : 0;
+  const pct = goals.length > 0 ? Math.round((passedCount / goals.length) * 100) : 0;
   return (
     <div className="grid gap-5">
-      <ol className="grid gap-3">
+      {result && goals.length > 0 && (
+        <div className="grid gap-1.5">
+          <div className="flex items-center justify-between text-xs text-muted-foreground">
+            <span>Goal progress</span>
+            <span className="font-mono tabular-nums">
+              {passedCount} / {goals.length}
+            </span>
+          </div>
+          <Progress value={pct} aria-label={`${passedCount} of ${goals.length} goals passing`} />
+        </div>
+      )}
+      <ol className="grid gap-2.5">
         {goals.map((g, i) => {
           const r = byGoal.get(g.id);
           return (
-            <li key={g.id} className="flex gap-2">
+            <li
+              key={g.id}
+              className={cn(
+                "flex gap-2.5 rounded-lg border p-3 transition-colors duration-200",
+                r?.passed
+                  ? "border-success/35 bg-success/5"
+                  : r && !r.passed
+                    ? "border-danger/30 bg-danger/5"
+                    : "border-border-subtle bg-card/60",
+              )}
+            >
               <StatusIcon result={r} />
               <div className="min-w-0 flex-1">
                 <p>
@@ -296,28 +326,18 @@ export function GoalsPanel({
       <div aria-live="polite" className="grid gap-2">
         {result &&
           (passed ? (
-            <div className="rounded-lg border border-success/40 bg-success/10 p-3">
-              <p className="flex items-center gap-2 font-semibold">
-                <PartyPopper aria-hidden className="size-4" /> Every goal passes. Lab complete!
-              </p>
-              <p className="mt-1">
-                {result.xpAwarded > 0
-                  ? `You earned ${result.xpAwarded} XP.`
-                  : "You've already earned this lesson's XP, so this pass adds none."}
-              </p>
-              {(result.achievements ?? []).map((a) => (
-                <p key={a.key} className="mt-1">
-                  Achievement unlocked: <strong>{a.title}</strong>
-                </p>
-              ))}
-            </div>
+            <CelebrationBanner xpAwarded={result.xpAwarded} achievements={result.achievements} />
           ) : (
             <p className="rounded-lg border bg-muted/40 p-3">
               {result.score}% of the goals pass. Fix the ones marked, then check again.
             </p>
           ))}
         {active && (
-          <Button onClick={check} disabled={checking}>
+          <Button
+            onClick={check}
+            disabled={checking}
+            className="kd-shine shadow-sm shadow-primary/20 transition-[background-color,box-shadow,transform] hover:-translate-y-px hover:shadow-md hover:shadow-primary/25"
+          >
             {checking && <Loader2 aria-hidden className="animate-spin" />} Check my work
           </Button>
         )}
@@ -332,14 +352,19 @@ export function GoalsPanel({
       {initial.hintCount > 0 && (
         <section aria-labelledby="hints-heading" className="grid gap-2">
           <h3 id="hints-heading" className="flex items-center gap-1.5 font-bold">
-            <Lightbulb aria-hidden className="size-4" /> Hints
+            <Lightbulb aria-hidden className="size-4 text-warning" /> Hints
           </h3>
           {hints.length > 0 && (
             <ol className="grid list-decimal gap-1.5 pl-5">
               {hints.map((h) => (
-                <li key={h.index}>
+                <motion.li
+                  key={h.index}
+                  initial={calm ? false : { opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={calm ? { duration: 0 } : { duration: 0.25 }}
+                >
                   <InlineCode text={h.text} />
-                </li>
+                </motion.li>
               ))}
             </ol>
           )}
