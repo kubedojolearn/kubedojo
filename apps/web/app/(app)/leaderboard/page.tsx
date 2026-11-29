@@ -6,6 +6,7 @@ import { Trophy } from "lucide-react";
 import { CardListSkeleton, LoadingStatus } from "@/components/feedback/loading";
 import { EmptyState, ErrorState } from "@/components/feedback/states";
 import { PageHeader } from "@/components/layout/page-header";
+import { CountUp, Reveal } from "@/components/motion/primitives";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { getCurrentUser } from "@/lib/auth/current-user";
@@ -60,8 +61,8 @@ async function Board({ searchParams }: Props) {
     );
   }
   return (
-    <>
-      <div className="overflow-x-auto rounded-lg border bg-card">
+    <Reveal onMount>
+      <div className="overflow-x-auto rounded-xl border bg-card">
         <table className="w-full text-sm">
           <caption className="sr-only">Learners ranked by experience points</caption>
           <thead className="border-b text-left text-xs text-muted-foreground">
@@ -82,8 +83,24 @@ async function Board({ searchParams }: Props) {
           </thead>
           <tbody className="divide-y">
             {page.entries.map((e) => (
-              <tr key={e.handle}>
-                <td className="px-4 py-3 font-mono tabular-nums">{e.rank}</td>
+              <tr key={e.handle} className="transition-colors hover:bg-hover/40">
+                <td className="px-4 py-3 font-mono tabular-nums">
+                  {e.rank <= 3 ? (
+                    <span
+                      className={
+                        e.rank === 1
+                          ? "inline-flex size-6 items-center justify-center rounded-full bg-warning/20 text-xs font-bold text-warning"
+                          : e.rank === 2
+                            ? "inline-flex size-6 items-center justify-center rounded-full bg-foreground/12 text-xs font-bold text-foreground"
+                            : "inline-flex size-6 items-center justify-center rounded-full bg-primary-soft text-xs font-bold text-highlight"
+                      }
+                    >
+                      {e.rank}
+                    </span>
+                  ) : (
+                    e.rank
+                  )}
+                </td>
                 <td className="px-4 py-3">
                   <span className="flex items-center gap-3">
                     <Avatar className="size-7">
@@ -98,7 +115,9 @@ async function Board({ searchParams }: Props) {
                     </span>
                   </span>
                 </td>
-                <td className="px-4 py-3 text-right font-semibold tabular-nums">{e.totalXp}</td>
+                <td className="px-4 py-3 text-right font-semibold tabular-nums">
+                  <CountUp value={e.totalXp} />
+                </td>
                 <td className="hidden px-4 py-3 text-right tabular-nums sm:table-cell">{e.completedLessons}</td>
               </tr>
             ))}
@@ -117,7 +136,7 @@ async function Board({ searchParams }: Props) {
           </Button>
         )}
       </div>
-    </>
+    </Reveal>
   );
 }
 

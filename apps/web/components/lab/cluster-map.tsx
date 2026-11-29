@@ -16,6 +16,7 @@ import {
 } from "@xyflow/react";
 import { Box, Copy, FileCog, KeyRound, Layers, Network, Server, type LucideIcon } from "lucide-react";
 import { ResourceList } from "@/components/lab/resource-list";
+import { useCalmMotion } from "@/components/motion/primitives";
 import { Button } from "@/components/ui/button";
 import { buildGraph, changedSince, describeEdges, type GraphNode } from "@/lib/cluster-graph";
 import { graphNodes } from "@/lib/design-tokens";
@@ -57,10 +58,10 @@ function ResourceNode({ data }: NodeProps<MapNode>) {
   return (
     <div
       className={cn(
-        "w-[210px] border-2 bg-card px-3 py-2 text-left shadow-sm transition-shadow",
+        "w-[210px] border-2 bg-card px-3 py-2 text-left shadow-sm transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-md",
         shapes[data.kind] ?? "rounded-md",
         data.idle && "opacity-60",
-        data.changed && "ring-4 ring-highlight/60",
+        data.changed && "kd-node-pop ring-4 ring-highlight/60",
       )}
       style={{ borderColor: color }}
     >
@@ -106,6 +107,7 @@ export function ClusterPanel({
   version: number;
 }) {
   const { resolvedTheme } = useTheme();
+  const calm = useCalmMotion();
   const [view, setView] = useState<"map" | "list">("map");
   const namespaces = useMemo(
     () => resources.filter((r) => r.kind === "Namespace").map((r) => r.metadata.name),
@@ -142,6 +144,7 @@ export function ClusterPanel({
     id: e.id,
     source: e.source,
     target: e.target,
+    animated: !calm && e.relation === "selects" && e.ready,
     style: { ...edgeStyle[e.relation], strokeWidth: 1.5, opacity: e.relation === "selects" && !e.ready ? 0.45 : 1 },
     markerEnd: { type: MarkerType.ArrowClosed, width: 14, height: 14 },
     focusable: false,

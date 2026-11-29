@@ -293,6 +293,51 @@
     transform: translateX(220%) skewX(-20deg);
   }
 }
+@keyframes kd-pulse-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  75%,
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+@keyframes kd-node-pop {
+  0% {
+    transform: scale(0.97);
+    box-shadow: 0 0 0 0 var(--highlight-soft);
+  }
+  50% {
+    transform: scale(1.02);
+    box-shadow: 0 0 0 10px transparent;
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+@keyframes kd-entry-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.kd-pulse-ring {
+  animation: kd-pulse-ring 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+.kd-node-pop {
+  animation: kd-node-pop 0.7s cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+.kd-entry-in {
+  animation: kd-entry-in 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
 
 /* Soft, slowly drifting light behind the hero. */
 .kd-aurora {
