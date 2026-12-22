@@ -8,7 +8,6 @@ package conformance
 import (
 	"bytes"
 	"encoding/json"
-	"fmt"
 	"os/exec"
 	"sort"
 	"strings"
@@ -121,10 +120,12 @@ func TestSimulatorMatchesKindObjectShapes(t *testing.T) {
 						delete(sp, "nodeName")
 					}
 				}
-				// Strip allocated ClusterIP on Services so dry-run doesn't conflict with kind's CIDR.
+				// Strip allocated cluster IPs on Services so dry-run doesn't conflict with kind's CIDR.
+				// clusterIPs must go too: the API server rejects it when clusterIP is unset.
 				if kind == simulator.KindService {
 					if sp, ok := doc["spec"].(map[string]any); ok {
 						delete(sp, "clusterIP")
+						delete(sp, "clusterIPs")
 					}
 				}
 				raw, err := json.Marshal(doc)
@@ -133,9 +134,13 @@ func TestSimulatorMatchesKindObjectShapes(t *testing.T) {
 				}
 				cmd := exec.Command("kubectl", "apply", "--dry-run=server", "--validate=strict", "-f", "-", "-o", "json")
 				cmd.Stdin = bytes.NewReader(raw)
-				out, err := cmd.CombinedOutput()
+				// Keep stderr apart: kubectl prints warnings there (for example the missing
+				// last-applied-configuration annotation on Service/kubernetes), and stdout must stay JSON.
+				var stderr bytes.Buffer
+				cmd.Stderr = &stderr
+				out, err := cmd.Output()
 				if err != nil {
-					t.Errorf("%s/%s rejected by kind API server: %v\n%s", kind, obj.Meta().Name, err, out)
+					t.Errorf("%s/%s rejected by kind API server: %v\n%s", kind, obj.Meta().Name, err, stderr.Bytes())
 					continue
 				}
 				var realObj struct {
@@ -173,6 +178,3 @@ func isDryRunConformantKind(kind string) bool {
 		return false
 	}
 }
-
-// Keep fmt imported if error formatting evolves.
-var _ = fmt.Sprintf
