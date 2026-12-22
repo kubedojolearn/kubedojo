@@ -110,7 +110,8 @@ export function CelebrationBanner({
           <>
             You earned{" "}
             <strong className="inline-flex items-center gap-1 rounded-full bg-success/15 px-2 py-0.5 font-mono text-xs font-semibold text-success">
-              <Sparkles aria-hidden className="size-3" />+<CountUp value={xpAwarded} /> XP
+              <Sparkles aria-hidden className="size-3" />
+              <CountUp value={xpAwarded} /> XP
             </strong>
             .
           </>
