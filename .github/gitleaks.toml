@@ -15,3 +15,9 @@ regexes = ['''gho_16C7e42F292c6912E7710c838347Ae178B4a''']
 [[allowlists]]
 description = "The Secrets lesson's training fixture: a fictional token learners decode to see that base64 isn't encryption"
 paths = ['''^content/fixtures/secrets-demo\.yaml$''']
+
+[[allowlists]]
+description = "Admin publish contract tests send fixed Idempotency-Key headers, which are request dedup keys, not credentials"
+condition = "AND"
+paths = ['''^apps/api/internal/httpapi/contract_test\.go$''']
+regexes = ['''^publish-key-\d+$''']
