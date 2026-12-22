@@ -55,3 +55,7 @@ updates:
   - package-ecosystem: docker-compose
     directory: /
     schedule: { interval: weekly }
+    # A Postgres major needs an on-disk data upgrade and has to move together across compose, self-host, Helm and CI, by hand.
+    ignore:
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]
