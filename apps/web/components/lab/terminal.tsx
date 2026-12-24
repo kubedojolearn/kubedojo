@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 import { useRouter } from "next/navigation";
 import { Download } from "lucide-react";
 import { toast } from "sonner";
+import { LiveDot } from "@/components/motion/primitives";
 import { Button } from "@/components/ui/button";
 import { bff } from "@/lib/bff-client";
 import { onCommand } from "@/lib/lab-bus";
@@ -34,7 +35,7 @@ const MAX_INPUT = 16384;
 /** One command and its output, as a shell would show it. */
 function Entry({ entry }: { entry: TerminalEntry }) {
   return (
-    <div className="whitespace-pre-wrap break-words">
+    <div className="kd-entry-in whitespace-pre-wrap break-words">
       <div>
         <span aria-hidden className="select-none text-terminal-prompt">
           ${" "}
@@ -43,7 +44,13 @@ function Entry({ entry }: { entry: TerminalEntry }) {
         {entry.input}
       </div>
       {entry.pending ? (
-        <div className="text-terminal-muted">Running…</div>
+        <div className="inline-flex items-center gap-1.5 text-terminal-muted">
+          <span
+            aria-hidden
+            className="inline-block h-3.5 w-1.5 bg-terminal-prompt motion-safe:[animation:kd-blink_1s_steps(2,end)_infinite]"
+          />
+          Running…
+        </div>
       ) : (
         <>
           {entry.stdout && <div>{entry.stdout.replace(/\n$/, "")}</div>}
@@ -261,12 +268,9 @@ export function Terminal({
         </p>
         {active && (
           <span className="inline-flex items-center gap-1.5" data-testid="terminal-status">
-            <span
-              aria-hidden
-              className={cn(
-                "size-2 rounded-full",
-                status === "open" ? "bg-success" : status === "offline" ? "bg-warning" : "bg-muted-foreground",
-              )}
+            <LiveDot
+              tone={status === "open" ? "success" : status === "offline" ? "warning" : "muted"}
+              pulse={status === "open" || status === "connecting" || status === "reconnecting"}
             />
             {statusText[status]}
           </span>
@@ -281,7 +285,7 @@ export function Terminal({
         aria-label="Terminal output"
         aria-live="polite"
         tabIndex={0}
-        className="h-[min(60svh,32rem)] overflow-y-auto rounded-lg bg-terminal p-3 font-mono text-[13px] leading-relaxed text-terminal-foreground"
+        className="h-[min(60svh,32rem)] overflow-y-auto rounded-lg border border-border-strong/60 bg-terminal p-3 font-mono text-[13px] leading-relaxed text-terminal-foreground shadow-inner"
       >
         {entries.length === 0 && <p className="text-terminal-muted">Try: kubectl get pods</p>}
         <div className="space-y-2">
@@ -290,7 +294,10 @@ export function Terminal({
           ))}
         </div>
       </div>
-      <form onSubmit={submit} className="flex items-center gap-2 rounded-lg bg-terminal px-3 py-2 font-mono text-sm">
+      <form
+        onSubmit={submit}
+        className="flex items-center gap-2 rounded-lg border border-border-strong/70 bg-terminal px-3 py-2 font-mono text-sm transition-[border-color,box-shadow] duration-150 focus-within:border-highlight/70 focus-within:ring-2 focus-within:ring-primary-soft"
+      >
         <span aria-hidden className="text-terminal-prompt">
           $
         </span>
