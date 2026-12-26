@@ -161,7 +161,7 @@ test-ui: ## UI quality checks on every page against the running stack (needs AUT
 	pnpm --filter @kubedojo/web exec playwright install chromium
 	E2E_BASE_URL=http://localhost:$${EDGE_PORT:-8000} pnpm --filter @kubedojo/web test:ui
 
-PLAYWRIGHT_IMAGE := mcr.microsoft.com/playwright:v1.64.1-noble
+PLAYWRIGHT_IMAGE := mcr.microsoft.com/playwright:v1.65.2-noble
 VISUAL_RUN := docker run --rm --ipc=host -v "$(CURDIR):/repo" -w /repo/apps/web -e CI=1 -e E2E_SKIP_BUILD=1 \
   $(PLAYWRIGHT_IMAGE) node node_modules/@playwright/test/cli.js test --project=visual
 
